@@ -118,8 +118,11 @@ class Links(unittest.TestCase):
         self.assertEqual(market_chart("xrp"), ("XRP", "hl:XRP"))
         self.assertEqual(market_chart("hl:avax"), ("AVAX", "hl:AVAX"))
         self.assertEqual(market_chart("Toncoin"), ("GRAM", "hl:GRAM"))
-        self.assertEqual(market_chart("HYPE"), ("HYPE", "hl:HYPE"))  # HYPEUSDT is not a listed Binance chart in the app
-        for unknown in ("PEPE", "NEAR", "USDC", "", "sol:So11111111111111111111111111111111111111112"):
+        self.assertEqual(market_chart("HYPE"), ("HYPE", "hl:HYPE"))
+        for value, coin in (("BTC/USDT", "BTC"), ("btc-usdt", "BTC"), ("ETHUSD", "ETH"), ("XBT", "BTC"), ("Cardano", "ADA"),
+                            ("Ripple", "XRP"), ("Avalanche", "AVAX"), ("Bitcoin Cash", "BCH"), ("ton-perp", "GRAM")):
+            self.assertEqual(market_chart(value)[0], coin, value)  # HYPEUSDT is not a listed Binance chart in the app
+        for unknown in ("PEPE", "NEAR", "USDC", "USDTUSDT", "USD", "", "sol:So11111111111111111111111111111111111111112"):
             self.assertIsNone(market_chart(unknown), unknown)
 
     def test_no_link_opens_real_money(self):

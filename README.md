@@ -24,7 +24,7 @@ Names of players and cups come from third parties. The plugin cleans them and re
 
 The top-20 list is BTC, ETH, BNB, XRP, SOL, TRX, HYPE, ZEC, DOGE, XMR, LINK, ADA, XLM, BCH, LTC, UNI, CC, AVAX, GRAM
 (Toncoin) and SUI: the largest coins by market cap on 2 December 2026, without stablecoins, real-world-asset tokens and
-exchange tokens that Hyperliquid does not list. BTC, ETH and SOL open their Binance perps, the others their
+exchange tokens that Hyperliquid does not list, and without NEAR and BTW, for which ChartRunner has no Hyperliquid candle history yet. BTC, ETH and SOL open their Binance perps, the others their
 Hyperliquid market, always in practice mode. The list changes only with a release.
 
 Requires Hermes 0.21.6 or newer.

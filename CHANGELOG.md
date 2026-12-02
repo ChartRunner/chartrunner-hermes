@@ -12,7 +12,8 @@ ChartRunner as what it is: a paper-money trading game with a leaderboard your ag
   the others Hyperliquid's market (`hl:<coin>`). Before, HYPE and DOGE links opened BTC, because the app no longer lists
   those Binance perps.
 - Changed: tools are listed cup and verify first; README, manifest and skill lead with checkable results.
-- Added: `requires_hermes: ">=0.21.6"` (the first release with `ctx.register_skill` and `emoji=` on `register_tool`).
+- Added: `requires_hermes: ">=0.21.6"`, the first SemVer release of Hermes. The plugin needs `ctx.register_skill` and `emoji=` on
+  `register_tool`, which 0.21.6 has (they are older; 0.21.6 is the floor most catalog entries use).
 
 ## 0.2.0
 

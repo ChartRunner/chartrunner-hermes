@@ -11,7 +11,6 @@ ORIGIN = "https://app.chartrunner.xyz"
 ALLOWED_HOSTS = frozenset({"app.chartrunner.xyz"})
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 
-MINT_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 ROOM_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{8}$")
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -45,7 +44,10 @@ TOP_MARKETS: tuple[tuple[str, str], ...] = (
 TOP_COINS = tuple(coin for coin, _ in TOP_MARKETS)
 _BINANCE_LISTED = frozenset({"BTC", "ETH", "SOL"})
 # Other names a user may type for a listed coin. Toncoin trades on Hyperliquid as GRAM since July 2026.
-_ALIASES = {"TON": "GRAM", "TONCOIN": "GRAM", "BITCOIN": "BTC", "ETHEREUM": "ETH", "SOLANA": "SOL", "DOGECOIN": "DOGE"}
+_ALIASES = {
+    **{name.upper().replace(" ", ""): coin for coin, name in TOP_MARKETS},
+    "TON": "GRAM", "TONCOIN": "GRAM", "GRAM(TONCOIN)": "GRAM", "XBT": "BTC", "RIPPLE": "XRP", "CANTON": "CC",
+}
 
 
 def market_chart(value: str) -> tuple[str, str] | None:
@@ -53,9 +55,12 @@ def market_chart(value: str) -> tuple[str, str] | None:
     text = value.strip().upper().replace(" ", "")
     if text.startswith("HL:"):
         text = text[3:]
-    for suffix in ("-PERP", "USDT", "/USD", "-USD"):
-        if text.endswith(suffix):
+    if text.endswith("-PERP"):
+        text = text[: -len("-PERP")]
+    for suffix in ("/USDT", "-USDT", "USDT", "/USD", "-USD", "USD"):
+        if text.endswith(suffix) and len(text) > len(suffix):
             text = text[: -len(suffix)]
+            break
     coin = _ALIASES.get(text, text)
     if coin not in TOP_COINS:
         return None
