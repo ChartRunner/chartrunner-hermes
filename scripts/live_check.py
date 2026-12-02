@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from chartrunner_plugin.client import Client  # noqa: E402
-from chartrunner_plugin.tools import list_anchors, read_cup, read_radar, status  # noqa: E402
+from chartrunner_plugin.tools import list_anchors, read_cup, status  # noqa: E402
 
 
 def check(name: str, raw: str, results: list[dict]) -> dict:
@@ -39,11 +39,6 @@ def main() -> int:
     results: list[dict] = []
 
     check("status", status({}, client=client), results)
-    for tab in ("new", "trending", "graduated"):
-        body = check(f"radar:{tab}", read_radar({"tab": tab, "limit": 3}, client=client), results)
-        if body.get("ok"):
-            results[-1]["tokens"] = len(body.get("tokens") or [])
-            results[-1]["dataAgeSeconds"] = body.get("dataAgeSeconds")
     anchors = check("anchors:cup", list_anchors({"kind": "cup", "limit": 1}, client=client), results)
     newest = (anchors.get("anchors") or [None])[0] if anchors.get("ok") else None
     if newest and newest.get("id"):

@@ -10,7 +10,7 @@ from urllib.parse import quote, urlencode, urlparse
 
 from .links import ORIGIN, origin_of
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 FEED = "/api/public/v1"
 SCHEMA_VERSION = 1
 TIMEOUT_S = 15
@@ -53,7 +53,6 @@ MESSAGES = {
     "invalid_parameters": "ChartRunner refused the parameters.",
     "not_found": "Not found.",
     "not_final": "The cup is not finished yet; results appear once it is frozen.",
-    "radar_off": "The radar is switched off on ChartRunner right now.",
     "not_configured": "ChartRunner cannot serve this right now.",
     "upstream_unavailable": "ChartRunner's data source is unavailable right now.",
     "schema_mismatch": "ChartRunner answered in a format this plugin version does not know. Update the plugin.",
@@ -140,9 +139,3 @@ class Client:
         if anchor_id:
             query["id"] = anchor_id
         return self.get("/anchors", query)
-
-    def radar(self, tab: str, safe: str) -> Any:
-        query = {"tab": tab}
-        if safe != "all":
-            query["safe"] = safe
-        return self.get("/radar", query)

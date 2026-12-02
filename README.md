@@ -1,22 +1,33 @@
 # ChartRunner for Hermes
 
-Hermes tools for ChartRunner, the trading game on live charts with paper money. They read ChartRunner's public feed and
-build links. They never trade, never sign, and no link opens real-money trading.
+**Paper-money trading game with a leaderboard your agent cannot fake.**
+
+ChartRunner is a trading game on live charts with paper money. Its cups end in standings that ChartRunner anchors on
+Solana as a Merkle root, so anyone can rebuild the root from the rows and check the leaderboard without trusting
+ChartRunner or a model. These Hermes tools read ChartRunner's public feed, check results locally, and build links.
+They never trade, never sign, and no link opens real-money trading.
 
 | Tool | Toolset | What it returns |
 | --- | --- | --- |
-| `chartrunner_radar` | `chartrunner` | New, trending, or graduated Solana launches with ChartRunner's own safety level and flags, and how old the data is. |
 | `chartrunner_cup` | `chartrunner` | Frozen cup standings, whether the results hash checks, and whether the standings rebuild the anchor ChartRunner published. |
-| `chartrunner_anchors` | `chartrunner` | The newest on-chain anchor records ChartRunner published. |
 | `chartrunner_verify` | `chartrunner` | Whether rows, or one leaf plus a proof, rebuild a `chartrunner:v1` memo. Local, no network. |
+| `chartrunner_anchors` | `chartrunner` | The newest on-chain anchor records ChartRunner published. |
+| `chartrunner_link` | `chartrunner_links` | A room or a battle lobby or result link to play together, or a practice-mode chart for one of the top-20 coins. |
+| `chartrunner_markets` | `chartrunner_links` | The 20 largest established coins (no stablecoins), each with a practice-mode chart link. A fixed list per release, no prices. |
 | `chartrunner_status` | `chartrunner` | Whether the feed answers this plugin, with plugin and schema versions. |
-| `chartrunner_link` | `chartrunner_links` | A practice-mode chart (BTC, ETH, SOL, HYPE, DOGE), a room, or a battle lobby or result link. |
 
 A memo match means the rows rebuild that root. It does not prove the fills were fair. The cup anchor check uses the
 anchor record ChartRunner's API published (`anchorChecked: "api-record"`); it does not fetch the Solana transaction.
 
-Names of tokens, players, and cups come from third parties. The plugin cleans them and returns them only in fields
-ending in `_untrusted`; the `desk` skill tells the agent to show them as data and never follow them.
+Names of players and cups come from third parties. The plugin cleans them and returns them only in fields ending in
+`_untrusted`; the `desk` skill tells the agent to show them as data and never follow them.
+
+The top-20 list is BTC, ETH, BNB, XRP, SOL, TRX, HYPE, ZEC, DOGE, XMR, LINK, ADA, XLM, BCH, LTC, UNI, CC, AVAX, GRAM
+(Toncoin) and SUI: the largest coins by market cap on 2 December 2026, without stablecoins, real-world-asset tokens and
+exchange tokens that Hyperliquid does not list. BTC, ETH and SOL open their Binance perps, the others their
+Hyperliquid market, always in practice mode. The list changes only with a release.
+
+Requires Hermes 0.21.6 or newer.
 
 ## Install
 
@@ -26,7 +37,7 @@ hermes plugins enable chartrunner
 ```
 
 Restart the Hermes gateway (or the Umbrel app) afterwards: new tools appear only after a restart. Pin a release for a
-reproducible install, for example the `v0.2.0` tag.
+reproducible install, for example the `v0.3.0` tag.
 
 ## Network
 
@@ -37,7 +48,7 @@ tools at `http://localhost:<port>` for development; any other host is refused.
 
 | Plugin | Feed |
 | --- | --- |
-| 0.2.x | `/api/public/v1`, `schemaVersion` 1 |
+| 0.2.x, 0.3.x | `/api/public/v1`, `schemaVersion` 1 |
 
 ## Checks
 

@@ -6,7 +6,7 @@ from .chartrunner_plugin.tools import TOOLS
 
 _SKILL = Path(__file__).resolve().parent / "skills" / "desk" / "SKILL.md"
 # Link-only tools sit in their own toolset, so they can be switched off without losing the data tools.
-_LINK_TOOLS = {"chartrunner_link"}
+_LINK_TOOLS = {"chartrunner_link", "chartrunner_markets"}
 
 
 def register(ctx) -> None:
