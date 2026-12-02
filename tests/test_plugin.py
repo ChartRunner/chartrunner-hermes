@@ -280,6 +280,21 @@ class Contract(unittest.TestCase):
             self.assertEqual(fixture(name)["error"], code)
 
 
+class LiveCheck(unittest.TestCase):
+    def test_hyperliquid_gaps(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from live_check import hyperliquid_gaps  # noqa: PLC0415
+
+        full = {"universe": [{"name": coin} for coin in TOP_COINS]}
+        self.assertEqual(hyperliquid_gaps(full), {})
+        # BTC, ETH and SOL open Binance charts, so Hyperliquid does not need them.
+        no_btc = {"universe": [{"name": coin} for coin in TOP_COINS if coin != "BTC"]}
+        self.assertEqual(hyperliquid_gaps(no_btc), {})
+        broken = {"universe": [{"name": coin, "isDelisted": coin == "XRP"} for coin in TOP_COINS if coin != "GRAM"]}
+        self.assertEqual(hyperliquid_gaps(broken), {"XRP": "delisted", "GRAM": "missing"})
+        self.assertEqual(hyperliquid_gaps({}), {"*": "meta has no universe"})
+
+
 class _Server(BaseHTTPRequestHandler):
     routes = {}
 
