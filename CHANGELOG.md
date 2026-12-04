@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+ChartRunner as what it is: a paper-money trading game with a leaderboard your agent cannot fake.
+
+- Removed: `chartrunner_radar` (lists of new, trending and graduated Solana launches). The plugin no longer reads the
+  radar feed.
+- Added: `chartrunner_markets`, the 20 largest established coins (no stablecoins) with a practice-chart link each. A
+  fixed list per release, no prices.
+- Changed: `chartrunner_link` `practice_chart` takes any of the 20 coins. BTC, ETH and SOL open their Binance perps,
+  the others Hyperliquid's market (`hl:<coin>`). Before, HYPE and DOGE links opened BTC, because the app no longer lists
+  those Binance perps.
+- Changed: tools are listed cup and verify first; README, manifest and skill lead with checkable results.
+- Added: `requires_hermes: ">=0.21.6"`, the first SemVer release of Hermes. The plugin needs `ctx.register_skill` and `emoji=` on
+  `register_tool`, which 0.21.6 has (they are older; 0.21.6 is the floor most catalog entries use).
+
 ## 0.2.0
 
 The tools read ChartRunner's versioned public feed and nothing that touches real money.
