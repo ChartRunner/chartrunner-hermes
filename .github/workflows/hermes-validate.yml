@@ -31,8 +31,8 @@ jobs:
           # Hermes pins its dependencies for Python 3.14 only (pyproject.toml).
           python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
-      # Hermes refuses wheel builds ("distributed via the shell installer, Docker image, or Nix"); an editable
-      # install of a checkout is its supported developer path and what its own catalog CI uses.
+      # Hermes refuses wheel builds ("distributed via the shell installer, Docker image, or Nix"), so it runs from a
+      # checkout of the release tag with its locked dependencies.
       - uses: actions/checkout@v4
         with:
           repository: NousResearch/hermes-agent
