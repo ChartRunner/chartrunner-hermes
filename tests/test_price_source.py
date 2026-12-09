@@ -19,10 +19,12 @@ from chartrunner_plugin.price_source import (  # noqa: E402
 )
 from chartrunner_plugin.tools import price_check  # noqa: E402
 
-SAMPLE = json.loads((ROOT / "tests" / "fixtures" / "coingecko" / "simple_token_price.sample.json").read_text())
+REC = json.loads((ROOT / "tests" / "fixtures" / "coingecko" / "simple_token_price.recorded.json").read_text())
+SAMPLE = REC["body"]
+UNKNOWN = json.loads((ROOT / "tests" / "fixtures" / "coingecko" / "simple_token_price_unknown.recorded.json").read_text())["body"]
 SOL = "So11111111111111111111111111111111111111112"
 USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
-NOW = 1797000030.0
+NOW = float(REC["read_at_unix"])
 
 
 class Recorder:
@@ -41,7 +43,7 @@ def source(rec, env=None, clock=lambda: NOW):
 
 
 def check(rec, **args):
-    base = {"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "200"}
+    base = {"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "62.8"}
     return json.loads(price_check({**base, **args}, source=source(rec)))
 
 
@@ -59,11 +61,12 @@ class Endpoints(unittest.TestCase):
         self.assertTrue(build_url(pro, "solana", [SOL]).startswith(f"{PRO_BASE}/onchain/simple/networks/solana/token_price/{SOL}?"))
         self.assertTrue(build_url(endpoint({}), "solana", [SOL]).startswith(f"{KEYLESS_BASE}/simple/networks/solana/token_price/"))
         self.assertIn("include_total_reserve_in_usd=true", build_url(endpoint({}), "solana", [SOL]))
+        self.assertIn("include_inactive_source=true", build_url(endpoint({}), "solana", [SOL]))
 
     def test_key_never_in_url_or_answer(self):
         rec = Recorder()
         env = {"COINGECKO_API_KEY": "secret-value-123", "COINGECKO_KEY_TYPE": "pro"}
-        out = price_check({"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "200"}, source=source(rec, env))
+        out = price_check({"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "62.8"}, source=source(rec, env))
         self.assertNotIn("secret-value-123", rec.calls[0][0])
         self.assertNotIn("secret-value-123", out)
 
@@ -71,14 +74,16 @@ class Endpoints(unittest.TestCase):
 class Handler(unittest.TestCase):
     def test_ok_warn_block(self):
         self.assertEqual(check(Recorder())["verdict"], "ok")
-        self.assertEqual(check(Recorder(), offered_out="197")["verdict"], "warn")
-        self.assertEqual(check(Recorder(), offered_out="190")["verdict"], "block")
+        self.assertEqual(check(Recorder(), offered_out="62.0")["verdict"], "warn")   # about -1.3 %
+        self.assertEqual(check(Recorder(), offered_out="60.5")["verdict"], "block")  # about -3.7 %
 
     def test_ages_from_last_trade(self):
         r = check(Recorder())
-        self.assertEqual(r["prices_usd"]["in"]["last_trade_age_s"], 30)
-        self.assertEqual(r["prices_usd"]["out"]["last_trade_age_s"], 40)
-        self.assertEqual(r["reserve_usd"], 500000000.0)
+        self.assertEqual(r["prices_usd"]["in"]["last_trade_age_s"], 963)
+        self.assertEqual(r["prices_usd"]["out"]["last_trade_age_s"], 5979)
+        self.assertAlmostEqual(r["reserve_usd"], 305477726.87, places=1)
+        self.assertAlmostEqual(r["prices_usd"]["in"]["value"], 62.7687, places=3)
+        self.assertEqual(r["attribution"], "Data provided by CoinGecko")
 
     def test_missing_fields_are_unknown(self):
         body = json.loads(json.dumps(SAMPLE))
@@ -88,11 +93,12 @@ class Handler(unittest.TestCase):
         del body["data"]["attributes"]["total_reserve_in_usd"]
         self.assertEqual(check(Recorder(body))["verdict"], "unknown")
         self.assertEqual(check(Recorder({"data": None}))["verdict"], "unknown")
+        self.assertEqual(check(Recorder(UNKNOWN))["verdict"], "unknown")  # recorded answer for a mint without pools
 
     def test_stale_trade_is_unknown(self):
         rec = Recorder()
-        out = json.loads(price_check({"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "200"},
-                                     source=source(rec, clock=lambda: NOW + 3600)))
+        out = json.loads(price_check({"token_in": SOL, "token_out": USDC, "amount_in": "1", "offered_out": "62.8"},
+                                     source=source(rec, clock=lambda: NOW + 7 * 3600)))
         self.assertEqual(out["verdict"], "unknown")
 
     def test_bad_input(self):

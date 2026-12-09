@@ -6,7 +6,7 @@ ChartRunner/chartrunner-cli). Fetching prices is in price_source.py (slice S1).
 
 Rule: expected_out = amount_in * price_in / price_out. gap = (offered_out - expected_out) / expected_out.
 warn at gap <= -1 %, block at gap <= -3 % or when the pool reserve is below 20 x the order size.
-A missing price or reserve, or a last trade older than 15 minutes, gives "unknown", never "ok".
+A missing price or reserve, or a last trade older than 6 hours, gives "unknown", never "ok".
 """
 
 from __future__ import annotations
@@ -17,7 +17,9 @@ from typing import Any
 WARN_PCT = -1.0
 BLOCK_PCT = -3.0
 RESERVE_MULTIPLE = 20.0
-MAX_TRADE_AGE_S = 15 * 60
+# CoinGecko's last_trade_timestamp is the last trade of the token's price source, not of the market: on 09.12.2026
+# SOL showed 16 min and USDC 100 min. 15 min (plan S2) would mark SOL and USDC unknown, so the limit is 6 hours.
+MAX_TRADE_AGE_S = 6 * 3600
 NOTE = "check only, not advice; this tool never trades or signs"
 
 
@@ -55,7 +57,7 @@ def verdict(
         if p.usd is None or p.usd <= 0:
             return {**base, "verdict": "unknown", "reason": f"no market price for the {side} token"}
         if p.last_trade_age_s is None or p.last_trade_age_s > MAX_TRADE_AGE_S:
-            return {**base, "verdict": "unknown", "reason": f"last trade of the {side} token is older than 15 minutes or unknown"}
+            return {**base, "verdict": "unknown", "reason": f"last trade of the {side} token is older than 6 hours or unknown"}
     if reserve_usd is None:
         return {**base, "verdict": "unknown", "reason": "no liquidity reserve for the tokens"}
     assert price_in.usd is not None and price_out.usd is not None

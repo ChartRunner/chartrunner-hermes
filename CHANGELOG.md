@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+Built from 1 December 2026.
+
+- Added: `chartrunner_price_check` in its own toolset `chartrunner_guard`. Before a Solana swap it compares the offered
+  amount with CoinGecko's on-chain price and liquidity and answers `ok`, `warn`, `block` or `unknown`, with sources and
+  the age of the last trade. Checks only: no quote, no swap, no signature.
+- Added: the `desk` skill calls the price check before any swap suggestion and does not suggest a swap on `block`.
+- Added: tests against recorded CoinGecko answers (`tests/fixtures/coingecko/`) and a demo session
+  (`demo/agent_session.md`).
+
 ## 0.3.0
 
 ChartRunner as what it is: a paper-money trading game with a leaderboard your agent cannot fake.

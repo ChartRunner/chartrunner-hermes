@@ -2,7 +2,7 @@
 
 Source: CoinGecko on-chain simple token price,
 GET /onchain/simple/networks/{network}/token_price/{addresses}
-with include_total_reserve_in_usd=true. The answer carries, per contract address, token_prices,
+with the include flags in QUERY. The answer carries, per contract address, token_prices,
 total_reserve_in_usd and last_trade_timestamp (unix seconds).
 
 Key: COINGECKO_API_KEY from the environment, never from the chat. COINGECKO_KEY_TYPE picks the pairing of base URL
@@ -31,6 +31,9 @@ KEYLESS_BASE = "https://api.geckoterminal.com/api/v2"
 CACHE_S = 30
 TIMEOUT_S = 15
 MAX_BYTES = 500_000
+# last_trade_timestamp only came back with these flags (recorded 09.12.2026, tests/fixtures/coingecko/README.md).
+QUERY = {"include_total_reserve_in_usd": "true", "include_inactive_source": "true", "include_24hr_vol": "true",
+         "include_market_cap": "true", "include_24hr_price_change": "true"}
 NETWORKS = ("solana",)  # The plugin is for Solana swaps; other networks are refused as bad input.
 
 Fetch = Callable[[str, Mapping[str, str]], Any]
@@ -62,7 +65,7 @@ def build_url(ep: Endpoint, network: str, addresses: list[str]) -> str:
     path = _path(network, addresses)
     if ep.base == KEYLESS_BASE:
         path = path.removeprefix("/onchain")
-    return f"{ep.base}{path}?{urlencode({'include_total_reserve_in_usd': 'true'})}"
+    return f"{ep.base}{path}?{urlencode(QUERY)}"
 
 
 def fetch_json(url: str, headers: Mapping[str, str]) -> Any:

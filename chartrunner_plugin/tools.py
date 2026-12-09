@@ -379,6 +379,7 @@ def price_check(args: Mapping[str, Any], *, source: PriceSource | None = None, *
         "amount_in": amount_in,
         "offered_out": offered_out,
         "reserve_basis": "smaller total_reserve_in_usd of the two tokens, all pools",
+        "attribution": "Data provided by CoinGecko",
         **body,
     })
 

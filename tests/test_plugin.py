@@ -260,7 +260,7 @@ class Tools(unittest.TestCase):
         body = json.loads(status({}, client=_Fake(anchors=fixture("anchors"))))
         self.assertTrue(body["ok"])
         self.assertEqual(body["schemaVersion"], 1)
-        self.assertEqual(body["plugin"], "0.3.0")
+        self.assertEqual(body["plugin"], "0.4.0")
 
 
 class Contract(unittest.TestCase):

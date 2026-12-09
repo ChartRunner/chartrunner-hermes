@@ -29,7 +29,7 @@ class PriceCheck(unittest.TestCase):
         assert r["verdict"] == "unknown"
 
     def test_stale_trade_is_unknown(self):
-        r = run(400, p_in=Price(usd=200.0, source=SRC, last_trade_age_s=16 * 60))
+        r = run(400, p_in=Price(usd=200.0, source=SRC, last_trade_age_s=7 * 3600))
         assert r["verdict"] == "unknown"
 
     def test_thin_pool_blocks(self):
