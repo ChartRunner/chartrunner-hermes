@@ -1,5 +1,5 @@
 name: chartrunner
-version: 0.3.0
+version: 0.4.0
 requires_hermes: ">=0.21.6"
 description: "Paper-money trading game with a leaderboard your agent cannot fake. Check finished ChartRunner cups against the root ChartRunner anchored on Solana, verify results locally, open rooms and battles to play together, and open practice charts for the 20 largest coins. Paper money only. Hermes never signs."
 author: ChartRunner
@@ -10,3 +10,4 @@ provides_tools:
   - chartrunner_link
   - chartrunner_markets
   - chartrunner_status
+  - chartrunner_price_check

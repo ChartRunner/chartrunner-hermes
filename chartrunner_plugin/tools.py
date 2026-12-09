@@ -23,6 +23,8 @@ from .links import (
     practice_chart_url,
     room_url,
 )
+from .price_check import BLOCK_PCT, NOTE, WARN_PCT, verdict
+from .price_source import NETWORKS, PriceSource
 from .verify import Memo, build_root, cup_leaf, prepare_leaves, verify_against_memo
 
 UNTRUSTED = (
@@ -313,6 +315,75 @@ def status(args: Mapping[str, Any], *, client: Client | None = None, **_: Any) -
     )
 
 
+_BASE58 = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
+_PRICES = PriceSource()
+
+
+def _positive(raw: Any) -> float | None:
+    try:
+        value = float(str(raw).strip())
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 and value != float("inf") else None
+
+
+def price_check(args: Mapping[str, Any], *, source: PriceSource | None = None, **_: Any) -> str:
+    """Compare a swap offer with CoinGecko's on-chain price. Checks only: no quote, no swap, no signature."""
+    network = str(args.get("network") or "solana").strip().lower()
+    if network not in NETWORKS:
+        return _err("network must be solana", field="network")
+    token_in = str(args.get("token_in") or "").strip()
+    token_out = str(args.get("token_out") or "").strip()
+    for field, value in (("token_in", token_in), ("token_out", token_out)):
+        if not _BASE58.match(value):
+            return _err(f"{field} must be a Solana token mint address", field=field)
+    if token_in == token_out:
+        return _err("token_in and token_out must differ", field="token_out")
+    amount_in = _positive(args.get("amount_in"))
+    offered_out = _positive(args.get("offered_out"))
+    if amount_in is None:
+        return _err("amount_in must be a positive number in whole tokens", field="amount_in")
+    if offered_out is None:
+        return _err("offered_out must be a positive number in whole tokens", field="offered_out")
+    warn = args.get("warn_pct", WARN_PCT)
+    block = args.get("block_pct", BLOCK_PCT)
+    try:
+        warn, block = float(warn), float(block)
+    except (TypeError, ValueError):
+        return _err("warn_pct and block_pct must be numbers", field="warn_pct")
+    if not (-50.0 <= block <= warn <= 0.0):
+        return _err("thresholds must satisfy -50 <= block_pct <= warn_pct <= 0", field="block_pct")
+    try:
+        found = (source or _PRICES).prices(network, [token_in, token_out])
+    except ApiError as exc:
+        return _api_err(exc, note=NOTE)
+    price_in, reserve_in = found[token_in]
+    price_out, reserve_out = found[token_out]
+    reserves = [r for r in (reserve_in, reserve_out) if r is not None]
+    reserve = min(reserves) if len(reserves) == 2 else None
+    body = verdict(
+        amount_in=amount_in,
+        offered_out=offered_out,
+        price_in=price_in,
+        price_out=price_out,
+        reserve_usd=reserve,
+        warn_pct=warn,
+        block_pct=block,
+    )
+    return _dump({
+        "ok": True,
+        "kind": "price_check",
+        "network": network,
+        "token_in": token_in,
+        "token_out": token_out,
+        "amount_in": amount_in,
+        "offered_out": offered_out,
+        "reserve_basis": "smaller total_reserve_in_usd of the two tokens, all pools",
+        "attribution": "Data provided by CoinGecko",
+        **body,
+    })
+
+
 def _schema(name: str, description: str, properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
     return {
         "name": name,
@@ -401,5 +472,24 @@ TOOLS = (
         ),
         status,
         "🩺",
+    ),
+    (
+        "chartrunner_price_check",
+        _schema(
+            "chartrunner_price_check",
+            "Before a Solana swap, compare the offered output with CoinGecko's on-chain market price and liquidity. Returns ok, warn (offer 1 % or more below market), block (3 % or more below, or reserve under 20 x the order) or unknown (price, reserve or a recent trade missing). Amounts in whole tokens. Checks only, not advice: it never quotes, trades or signs.",
+            {
+                "token_in": {**STRING, "description": "Mint address of the token given"},
+                "token_out": {**STRING, "description": "Mint address of the token received"},
+                "amount_in": {**STRING, "description": "Amount given, in whole tokens, e.g. 1.5"},
+                "offered_out": {**STRING, "description": "Amount the offer says you receive, in whole tokens"},
+                "network": {"type": "string", "enum": list(NETWORKS), "description": "Default solana"},
+                "warn_pct": {"type": "number", "description": "Warn at this gap in percent. Default -1."},
+                "block_pct": {"type": "number", "description": "Block at this gap in percent. Default -3."},
+            },
+            ["token_in", "token_out", "amount_in", "offered_out"],
+        ),
+        price_check,
+        "🛡️",
     ),
 )

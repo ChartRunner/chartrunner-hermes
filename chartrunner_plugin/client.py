@@ -10,7 +10,7 @@ from urllib.parse import quote, urlencode, urlparse
 
 from .links import ORIGIN, origin_of
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 FEED = "/api/public/v1"
 SCHEMA_VERSION = 1
 TIMEOUT_S = 15
