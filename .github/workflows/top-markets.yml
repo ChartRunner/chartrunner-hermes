@@ -1,0 +1,75 @@
+name: Top-20 drift
+
+# Weekly: rebuild the top-20 list with the README's rules (CoinGecko market cap, Hyperliquid listing) and compare it
+# with the fixed list in chartrunner_plugin/links.py. Drift opens (or updates) one issue titled "Top-20 list drift"
+# with the proposed list; the next run without drift closes it. The plugin never fetches this list at runtime: a change
+# is a person's decision, made as a release. Free: public repository Actions and public APIs without a key.
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+  # A pull request that changes the check runs it once as a dry run: report only, no issue.
+  pull_request:
+    paths:
+      - scripts/top_markets_check.py
+      - .github/workflows/top-markets.yml
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: top-markets
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare the list with the market
+        id: check
+        env:
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+        run: |
+          set +e
+          python3 scripts/top_markets_check.py > report.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat report.json
+      - name: Open or update the drift issue
+        if: steps.check.outputs.code == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - > body.md <<'PY'
+          import json
+          r = json.load(open("report.json"))
+          print("The weekly check found that the fixed top-20 list no longer matches the market (run "
+                "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).\n")
+          print(f"- **Out** (not in the eligible top 25): {', '.join(r['gone']) or 'none'}")
+          print(f"- **In** (in the eligible top 15, not listed): {', '.join(r['new']) or 'none'}\n")
+          print("Proposed list for `chartrunner_plugin/links.py`:\n\n```python\n" + r["proposedBlock"] + "\n```\n")
+          print("A change is a release: update `links.py`, the README list, `tests/test_plugin.py`, the CHANGELOG and "
+                "`HERMES_TOP_MARKETS` in chartrunner-v2 (`apps/web/lib/market/universe.ts`) together, check that "
+                "ChartRunner has Hyperliquid candle history for each new coin, then bump the catalog pin in a new "
+                "hermes-agent PR. Nothing changes until then.\n")
+          print("<details><summary>Eligible top 25</summary>\n\n```json\n" + json.dumps(r["eligibleTop25"], indent=1) + "\n```\n</details>")
+          PY
+          number=$(gh issue list --state open --search 'in:title "Top-20 list drift"' --json number --jq '.[0].number')
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md && gh issue comment "$number" --body "Still drifting (updated the proposal above)."; else gh issue create --title "Top-20 list drift" --body-file body.md; fi
+      - name: Close the drift issue when the list matches again
+        if: steps.check.outputs.code == '0' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --state open --search 'in:title "Top-20 list drift"' --json number --jq '.[0].number')
+          if [ -n "$number" ]; then gh issue close "$number" --comment "The list matches the market again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; fi
+      - name: A source did not answer
+        if: steps.check.outputs.code == '2'
+        run: |
+          echo "::warning::CoinGecko or Hyperliquid did not answer; no drift decision this week."
