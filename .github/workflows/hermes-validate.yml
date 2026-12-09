@@ -28,7 +28,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          # Hermes pins its dependencies for Python 3.14 only (pyproject.toml).
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@v6
       # Hermes refuses wheel builds ("distributed via the shell installer, Docker image, or Nix"); an editable
       # install of a checkout is its supported developer path and what its own catalog CI uses.
@@ -39,13 +40,13 @@ jobs:
           path: hermes-src
           persist-credentials: false
       - name: Install Hermes
+        working-directory: hermes-src
         run: |
-          uv venv "$RUNNER_TEMP/hermes"
-          VIRTUAL_ENV="$RUNNER_TEMP/hermes" uv pip install -e "$GITHUB_WORKSPACE/hermes-src"
-          "$RUNNER_TEMP/hermes/bin/hermes" --version || true
+          uv sync --frozen --python 3.14
+          .venv/bin/hermes --version || true
       - name: hermes plugins validate
         env:
           HERMES_HOME: ${{ runner.temp }}/hermes-home
         run: |
           mkdir -p "$HERMES_HOME"
-          "$RUNNER_TEMP/hermes/bin/hermes" plugins validate "$GITHUB_WORKSPACE/plugin" --install-deps
+          "$GITHUB_WORKSPACE/hermes-src/.venv/bin/hermes" plugins validate "$GITHUB_WORKSPACE/plugin" --install-deps
