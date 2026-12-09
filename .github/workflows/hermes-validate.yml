@@ -30,12 +30,18 @@ jobs:
         with:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v6
+      # Hermes refuses wheel builds ("distributed via the shell installer, Docker image, or Nix"); an editable
+      # install of a checkout is its supported developer path and what its own catalog CI uses.
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ inputs.hermes_ref || 'v0.23.6' }}
+          path: hermes-src
+          persist-credentials: false
       - name: Install Hermes
-        env:
-          HERMES_REF: ${{ inputs.hermes_ref || 'v0.23.6' }}
         run: |
           uv venv "$RUNNER_TEMP/hermes"
-          VIRTUAL_ENV="$RUNNER_TEMP/hermes" uv pip install "hermes-agent @ git+https://github.com/NousResearch/hermes-agent@${HERMES_REF}"
+          VIRTUAL_ENV="$RUNNER_TEMP/hermes" uv pip install -e "$GITHUB_WORKSPACE/hermes-src"
           "$RUNNER_TEMP/hermes/bin/hermes" --version || true
       - name: hermes plugins validate
         env:
