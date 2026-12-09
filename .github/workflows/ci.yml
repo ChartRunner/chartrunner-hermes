@@ -18,6 +18,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Unit, contract and HTTP tests (no internet)
-        run: python3 -m unittest tests/test_plugin.py tests/test_top_markets.py -v
+        run: python3 -m unittest tests/test_plugin.py tests/test_top_markets.py tests/test_price_check.py -v
       - name: Byte-compile
         run: python3 -m compileall -q chartrunner_plugin scripts __init__.py
