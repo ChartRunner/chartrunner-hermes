@@ -177,7 +177,7 @@ STANDING = {"rank": 1, "userId": "user-0001", "name": "Ada", "equity": "10.00", 
 class Tools(unittest.TestCase):
     def test_tool_list(self):
         names = [name for name, *_ in TOOLS]
-        self.assertEqual(names, ["chartrunner_cup", "chartrunner_verify", "chartrunner_anchors", "chartrunner_link", "chartrunner_markets", "chartrunner_status"])
+        self.assertEqual(names, ["chartrunner_cup", "chartrunner_verify", "chartrunner_anchors", "chartrunner_link", "chartrunner_markets", "chartrunner_status", "chartrunner_price_check"])
         text = json.dumps([schema for _, schema, *_ in TOOLS])
         self.assertNotIn("chartrunner_spot", text)
         self.assertNotIn("real-mode", text)

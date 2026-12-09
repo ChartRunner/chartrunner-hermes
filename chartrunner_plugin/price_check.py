@@ -2,11 +2,11 @@
 
 Toolset chartrunner_guard, separate from the cup tools. It checks only: it never fetches a quote, builds a swap,
 trades or signs. This file holds the verdict rule as a pure function (slice S0 of plan hermes-price-check in
-ChartRunner/chartrunner-cli). Fetching prices from CoinGecko comes in slice S1.
+ChartRunner/chartrunner-cli). Fetching prices is in price_source.py (slice S1).
 
 Rule: expected_out = amount_in * price_in / price_out. gap = (offered_out - expected_out) / expected_out.
 warn at gap <= -1 %, block at gap <= -3 % or when the pool reserve is below 20 x the order size.
-A missing price, or a last trade older than 15 minutes, gives "unknown", never "ok".
+A missing price or reserve, or a last trade older than 15 minutes, gives "unknown", never "ok".
 """
 
 from __future__ import annotations
@@ -56,14 +56,16 @@ def verdict(
             return {**base, "verdict": "unknown", "reason": f"no market price for the {side} token"}
         if p.last_trade_age_s is None or p.last_trade_age_s > MAX_TRADE_AGE_S:
             return {**base, "verdict": "unknown", "reason": f"last trade of the {side} token is older than 15 minutes or unknown"}
+    if reserve_usd is None:
+        return {**base, "verdict": "unknown", "reason": "no liquidity reserve for the tokens"}
     assert price_in.usd is not None and price_out.usd is not None
     order_usd = amount_in * price_in.usd
     expected_out = order_usd / price_out.usd
     gap_pct = round((offered_out - expected_out) / expected_out * 100, 2)
     out = {**base, "expected_out": expected_out, "gap_pct": gap_pct, "order_usd": round(order_usd, 2),
-           "pool_reserve_usd": reserve_usd}
-    if reserve_usd is not None and reserve_usd < RESERVE_MULTIPLE * order_usd:
-        return {**out, "verdict": "block", "reason": "pool reserve is below 20 x the order size"}
+           "reserve_usd": reserve_usd}
+    if reserve_usd < RESERVE_MULTIPLE * order_usd:
+        return {**out, "verdict": "block", "reason": "liquidity reserve is below 20 x the order size"}
     if gap_pct <= block_pct:
         return {**out, "verdict": "block", "reason": f"offer is {abs(gap_pct)} % below the market price"}
     if gap_pct <= warn_pct:

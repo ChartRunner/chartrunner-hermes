@@ -10,3 +10,4 @@ provides_tools:
   - chartrunner_link
   - chartrunner_markets
   - chartrunner_status
+  - chartrunner_price_check
