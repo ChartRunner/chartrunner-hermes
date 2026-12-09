@@ -61,6 +61,10 @@ hermes plugins doctor . --ci
 - `tests/fixtures/feed-v1/` are copies of the feed's contract fixtures in the ChartRunner app
   (`apps/web/lib/public/__fixtures__/`). The app's tests compare its answers to them byte for byte; a change there that
   would break this plugin fails there first. Change them only together, in the same release.
+- `.github/workflows/top-markets.yml` rebuilds the top-20 list every Monday with the rules above (CoinGecko market cap,
+  Hyperliquid listing; public APIs, no key) and compares it with the fixed list. Drift opens one issue titled "Top-20
+  list drift" with the proposed list; a coin must leave the eligible top 25 or enter the top 15 to count, so rank noise
+  stays quiet. The plugin itself never fetches the list: a change is a release.
 - `.github/workflows/live.yml` runs `scripts/live_check.py` against production every three hours. A failure opens an
   issue titled "Live check failing"; the next green run closes it.
 
