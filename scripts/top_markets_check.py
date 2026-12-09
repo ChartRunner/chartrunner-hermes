@@ -7,7 +7,7 @@ the same rules as the README and reports drift, so a person can decide on a rele
     python3 scripts/top_markets_check.py            # exit 0 = no drift, 1 = drift, 2 = a source did not answer
 
 Rules (README "The top-20 list"): the largest coins by market cap on CoinGecko, without stablecoins, wrapped, bridged
-and liquid-staking tokens, real-world-asset and tokenized-gold tokens, and without coins Hyperliquid does not list (or
+and liquid-staking tokens and tokenized gold, and without coins Hyperliquid does not list (or
 has delisted). MANUAL_EXCLUDED holds coins left out for a reason no API shows (ChartRunner has no candle history yet).
 
 To keep the list from flapping on rank noise, drift needs a margin: a listed coin counts as gone only when it is not in
@@ -40,9 +40,11 @@ EXCLUDED_CATEGORIES = (
     "wrapped-tokens",
     "bridged-tokens",
     "liquid-staking-tokens",
-    "real-world-assets-rwa",
     "tokenized-gold",
 )
+# Not "real-world-assets-rwa": CoinGecko files infrastructure coins such as Chainlink and Stellar there too, and the
+# rule means tokenized assets. Tokenized stocks and treasuries are not perps on Hyperliquid's main dex, so the listing
+# check keeps them out.
 # Coins that meet the rules on paper but stay out, with the reason. Change together with the README.
 MANUAL_EXCLUDED = {
     "NEAR": "ChartRunner has no Hyperliquid candle history for it yet (0.3.0)",
