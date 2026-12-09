@@ -1,0 +1,52 @@
+name: Hermes catalog validate
+
+# Runs the same admission check the Hermes plugin catalog CI runs on an entry PR
+# (`hermes plugins validate <dir> --install-deps`: manifest, declared capabilities,
+# install security scan, core-override and desktop-surface rules), against a
+# released Hermes. Run it on the commit you are about to pin before opening or
+# bumping the catalog entry.
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      hermes_ref:
+        description: Hermes tag or branch to validate against
+        default: v0.23.6
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          # Hermes pins its dependencies for Python 3.14 only (pyproject.toml).
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@v6
+      # Hermes refuses wheel builds ("distributed via the shell installer, Docker image, or Nix"), so it runs from a
+      # checkout of the release tag with its locked dependencies.
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: ${{ inputs.hermes_ref || 'v0.23.6' }}
+          path: hermes-src
+          persist-credentials: false
+      - name: Install Hermes
+        working-directory: hermes-src
+        run: |
+          uv sync --frozen --python 3.14
+          .venv/bin/hermes --version || true
+      - name: hermes plugins validate
+        env:
+          HERMES_HOME: ${{ runner.temp }}/hermes-home
+        run: |
+          mkdir -p "$HERMES_HOME"
+          "$GITHUB_WORKSPACE/hermes-src/.venv/bin/hermes" plugins validate "$GITHUB_WORKSPACE/plugin" --install-deps
