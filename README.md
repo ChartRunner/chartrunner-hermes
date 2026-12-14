@@ -1,36 +1,21 @@
 # ChartRunner for Hermes
 
-**Paper-money trading game with a leaderboard your agent cannot fake.**
+**Before a Solana swap, `chartrunner_price_check` answers `ok`, `warn`, `block` or `unknown` against CoinGecko's
+on-chain price and liquidity.**
 
-ChartRunner is a trading game on live charts with paper money. Its cups end in standings that ChartRunner anchors on
-Solana as a Merkle root, so anyone can rebuild the root from the rows and check the leaderboard without trusting
-ChartRunner or a model. These Hermes tools read ChartRunner's public feed, check results locally, and build links.
-They never trade, never sign, and no link opens real-money trading.
+A missing price stays `unknown`, never `ok`. The tool does not fetch the offer, does not trade and does not sign: the
+agent passes the numbers the user or another tool gave it. The cup, leaderboard and link tools further down are older
+parts of this plugin and do not call CoinGecko.
 
-| Tool | Toolset | What it returns |
-| --- | --- | --- |
-| `chartrunner_cup` | `chartrunner` | Frozen cup standings, whether the results hash checks, and whether the standings rebuild the anchor ChartRunner published. |
-| `chartrunner_verify` | `chartrunner` | Whether rows, or one leaf plus a proof, rebuild a `chartrunner:v1` memo. Local, no network. |
-| `chartrunner_anchors` | `chartrunner` | The newest on-chain anchor records ChartRunner published. |
-| `chartrunner_link` | `chartrunner_links` | A room or a battle lobby or result link to play together, or a practice-mode chart for one of the top-20 coins. |
-| `chartrunner_markets` | `chartrunner_links` | The 20 largest established coins (no stablecoins), each with a practice-mode chart link. A fixed list per release, no prices. |
-| `chartrunner_status` | `chartrunner` | Whether the feed answers this plugin, with plugin and schema versions. |
-| `chartrunner_price_check` | `chartrunner_guard` | Before a Solana swap: `ok`, `warn`, `block` or `unknown` for the offer, against CoinGecko's on-chain price and liquidity. Checks only, never trades. |
+Built for the Superteam × CoinGecko **Long Tail** hackathon, track _AI Agents_. `chartrunner_price_check` was written
+from 1 December 2026 and released in 0.4.0 (merged 9 December 2026).
 
-A memo match means the rows rebuild that root. It does not prove the fills were fair. The cup anchor check uses the
-anchor record ChartRunner's API published (`anchorChecked: "api-record"`); it does not fetch the Solana transaction.
-
-Names of players and cups come from third parties. The plugin cleans them and returns them only in fields ending in
-`_untrusted`; the `desk` skill tells the agent to show them as data and never follow them.
-
-The top-20 list is BTC, ETH, BNB, XRP, SOL, TRX, HYPE, ZEC, DOGE, XMR, LINK, ADA, XLM, BCH, LTC, UNI, CC, AVAX, GRAM
-(Toncoin) and SUI: the largest coins by market cap on 2 December 2026, without stablecoins, real-world-asset tokens and
-exchange tokens that Hyperliquid does not list, and without NEAR and BTW, for which ChartRunner has no Hyperliquid candle history yet. BTC, ETH and SOL open their Binance perps, the others their
-Hyperliquid market, always in practice mode. The list changes only with a release.
+- Recorded agent session with all four verdicts: [`demo/agent_session.md`](demo/agent_session.md)
+- Demo video: `[link]`
 
 Requires Hermes 0.21.6 or newer.
 
-## Built from 1 December: `chartrunner_price_check`
+## `chartrunner_price_check`
 
 New in 0.4.0 and separate from the cup tools, in its own toolset `chartrunner_guard`. Before an agent suggests or
 discusses a Solana swap, it passes both mint addresses, the amount given and the amount the offer says comes back. The
@@ -71,7 +56,38 @@ Data provided by CoinGecko.
 
 The price check is for swaps on Solana: tokens are Solana mint addresses, prices and reserves are CoinGecko's on-chain
 data for Solana pools. The cup tools check ChartRunner leaderboards against the Merkle roots ChartRunner anchors on
-Solana (see above). No tool signs, sends or builds a transaction.
+Solana (see "The other tools" below). No tool signs, sends or builds a transaction.
+
+## The other tools: cups, leaderboard, links
+
+**Paper-money trading game with a leaderboard your agent cannot fake.**
+
+ChartRunner is a trading game on live charts with paper money. Its cups end in standings that ChartRunner anchors on
+Solana as a Merkle root, so anyone can rebuild the root from the rows and check the leaderboard without trusting
+ChartRunner or a model. These Hermes tools read ChartRunner's public feed, check results locally, and build links.
+They never trade, never sign, and no link opens real-money trading.
+
+| Tool | Toolset | What it returns |
+| --- | --- | --- |
+| `chartrunner_cup` | `chartrunner` | Frozen cup standings, whether the results hash checks, and whether the standings rebuild the anchor ChartRunner published. |
+| `chartrunner_verify` | `chartrunner` | Whether rows, or one leaf plus a proof, rebuild a `chartrunner:v1` memo. Local, no network. |
+| `chartrunner_anchors` | `chartrunner` | The newest on-chain anchor records ChartRunner published. |
+| `chartrunner_link` | `chartrunner_links` | A room or a battle lobby or result link to play together, or a practice-mode chart for one of the top-20 coins. |
+| `chartrunner_markets` | `chartrunner_links` | The 20 largest established coins (no stablecoins), each with a practice-mode chart link. A fixed list per release, no prices. |
+| `chartrunner_status` | `chartrunner` | Whether the feed answers this plugin, with plugin and schema versions. |
+| `chartrunner_price_check` | `chartrunner_guard` | Before a Solana swap: `ok`, `warn`, `block` or `unknown` for the offer, against CoinGecko's on-chain price and liquidity. Checks only, never trades. |
+
+A memo match means the rows rebuild that root. It does not prove the fills were fair. The cup anchor check uses the
+anchor record ChartRunner's API published (`anchorChecked: "api-record"`); it does not fetch the Solana transaction.
+
+Names of players and cups come from third parties. The plugin cleans them and returns them only in fields ending in
+`_untrusted`; the `desk` skill tells the agent to show them as data and never follow them.
+
+The top-20 list is BTC, ETH, BNB, XRP, SOL, TRX, HYPE, ZEC, DOGE, XMR, LINK, ADA, XLM, BCH, LTC, UNI, CC, AVAX, GRAM
+(Toncoin) and SUI: the largest coins by market cap on 2 December 2026, without stablecoins, real-world-asset tokens and
+exchange tokens that Hyperliquid does not list, and without NEAR and BTW, for which ChartRunner has no Hyperliquid candle history yet. BTC, ETH and SOL open their Binance perps, the others their
+Hyperliquid market, always in practice mode. The list changes only with a release.
+
 
 ## Setup
 
