@@ -194,8 +194,12 @@ class Tools(unittest.TestCase):
                 self.assertNotIn(word, low, f"{word} in {name}")
 
     def test_positioning_line(self):
+        # The README opens with the price check (the hackathon part); the cup positioning line stays as the
+        # heading text of the older tools and in plugin.yaml.
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("Before a Solana swap, `chartrunner_price_check` answers", readme.splitlines()[2])
         line = "Paper-money trading game with a leaderboard your agent cannot fake."
-        self.assertIn(line, (ROOT / "README.md").read_text().splitlines()[2])
+        self.assertIn(line, readme)
         self.assertIn(line, (ROOT / "plugin.yaml").read_text())
 
     def test_markets_tool(self):
