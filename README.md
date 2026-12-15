@@ -11,7 +11,7 @@ Built for the Superteam × CoinGecko **Long Tail** hackathon, track _AI Agents_.
 from 1 December 2026 and released in 0.4.0 (merged 9 December 2026).
 
 - Recorded agent session with all four verdicts: [`demo/agent_session.md`](demo/agent_session.md)
-- Demo video: `[link]`
+- Demo video: https://www.youtube.com/watch?v=P5IVj0hUx6s
 
 Requires Hermes 0.21.6 or newer.
 
